@@ -23,7 +23,8 @@ references, go-to-definition, checking clippy warnings. Run `cargo check` before
 refresh its indexes, after changing `*.rs` files.
 
 ## Code Quality Gates
-Make the code unit testable. Add tests if feasible. Add e2e tests for all commands/subcommands.
+Make the code unit testable. New or changed logic comes with unit tests; only a change with no
+behaviour to test (a lint fix, help prose) goes without. Add e2e tests for all commands/subcommands.
 It must be compatible with Windows, Linux and macOS.
 
 Run `rustup update stable` first. Then run **once, after the last code change**, in this order,
