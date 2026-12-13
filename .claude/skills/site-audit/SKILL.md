@@ -47,10 +47,12 @@ Example output (perf vitals):
  "fcp_ms": 480, "fcp_rating": "good", "ttfb_ms": 85, "ttfb_rating": "good", …}, "total": 1}
 ```
 
-Firefox cannot measure CLS or TBT, so they come back `null` with rating `unavailable`: report
-them as not measured, never as passing.
+Firefox cannot measure CLS or TBT, so they come back `null` with rating `unavailable`; LCP can
+too on some pages (`lcp_ms: null`, `lcp_rating: "unavailable"`). Report every vital rated
+`unavailable` as not measured, never as passing.
 
-Score: PASS if LCP<2500ms and FCP<1800ms. WARN if borderline. FAIL otherwise.
+Score: PASS if LCP<2500ms and FCP<1800ms. WARN if borderline, or if LCP was not measured (never
+PASS without an LCP value). FAIL otherwise.
 
 ### 2. Accessibility Audit
 
@@ -136,6 +138,9 @@ Example output (dom stats):
  "render_blocking_count": 3, "images_without_lazy": 22}, "total": 1}
 ```
 
+`dom stats` has no tag counts: judge semantic HTML from `snapshot` (landmarks such as `header`,
+`nav`, `main`, `footer`) or `ff-rdp eval 'document.querySelectorAll("header,nav,main,footer,article").length'`.
+
 Score: PASS if lang set + semantic HTML used + <1500 DOM nodes + 0 JS errors. WARN if
 800+ nodes or missing semantics. FAIL if JS errors.
 
@@ -184,8 +189,8 @@ After running all commands, synthesize findings into this structure:
 
 ### Key Metrics
 
-- LCP: 1250ms (needs improvement)
-- CLS: 0.12 (poor)
+- LCP: 2750ms (needs improvement)
+- CLS: not measured (Firefox)
 - DOM nodes: 1247 (warning)
 - Images without alt: 3
 - Contrast failures: 2
@@ -241,7 +246,7 @@ detection commands and expected results).
 | Command | Description |
 |---------|-------------|
 | `dom <selector>` | Query DOM elements. Flags: `--text`, `--attrs`, `--inner-html`, `--outer-html`, `--count` |
-| `dom stats` | DOM statistics: node count, tag breakdown, inline styles |
+| `dom stats` | DOM statistics: node count, document size, inline scripts, render-blocking resources, images without lazy loading |
 | `eval <js>` | Evaluate JavaScript expression |
 | `snapshot` | Structured page snapshot. Flags: `--depth` |
 | `page-text` | Extract visible text |

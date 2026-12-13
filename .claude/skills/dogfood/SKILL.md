@@ -67,9 +67,13 @@ mktemp -d                                            # use the printed path as <
 FF_RDP_HOME=<home> ff-rdp launch --headless --port 6123
 ```
 
-Note the `pid` it prints. Pass `--port 6123` (or `FF_RDP_PORT=6123` inline) on every command
-of the session and verify with `ff-rdp tabs --port 6123`. Never attach to a Firefox you did not
-launch; if the port is taken, pick another one.
+Check `results.already_running` in its output. `true` means an ff-rdp-launched Firefox of
+someone else's already holds the port (launch looks in the default home too, not only yours) and
+the printed `pid` is theirs: do not use that browser, do not record or kill that pid, and launch
+again on another port. Only when it is `false` note the `pid` — it is yours. Pass that port
+(`--port 6123`, or `FF_RDP_PORT=6123` inline) on every command of the session and verify with
+`ff-rdp tabs --port 6123`. Never attach to a Firefox you did not launch; if the port is taken by
+anything else, pick another one.
 
 ## The session
 

@@ -1,6 +1,6 @@
 ---
 name: ff-rdp-implementer
-description: "Implements one bounded change in ff-rdp end to end — code, tests, real-Firefox proof, PR, review, merge — and stops when the PR is merged or it is blocked. Use for any backlog item, bug fix or small feature in this repo. The task prompt supplies only the finish line, file ownership and the proofs required. Do not use for exploration, planning or reviews."
+description: "Implements one bounded change in ff-rdp end to end — code, tests, real-Firefox proof, PR, review — and stops when the PR is merged or it is blocked; it merges only PRs that CLAUDE.md's merge authorization covers (iteration-plan PRs), and otherwise stops at a green, reviewed PR for the owner to merge. Use for any backlog item, bug fix or small feature in this repo. The task prompt supplies only the finish line, file ownership and the proofs required. Do not use for exploration, planning or reviews."
 model: opus
 color: green
 ---

@@ -3,7 +3,7 @@ In the main session, delegate work that is a sizeable, separable piece — a bou
 wide search, a review that should not be anchored on your own reading — so the session's context
 stays free for orchestration and automatic compaction comes later. Do a lookup, a docs-only change
 or a few-line edit yourself: a sub-agent re-reads what it needs, so it costs more than the edit.
-For any bounded code change use the `ff-rdp-implementer` agent (`.claude/agents/`): it carries the
+For any bounded code change beyond a few-line edit use the `ff-rdp-implementer` agent (`.claude/agents/`): it carries the
 delegation contract and lands per this file, so the prompt only needs the finish line, file
 ownership and the proofs required.
 
@@ -120,8 +120,8 @@ hold:
 Scope, read narrowly: "iteration PRs" are PRs that carry out an iteration plan
 under `kb/iterations/`. This section does not cover other PRs (backlog fixes,
 dependency bumps, release or version-bump PRs): take those to a green, reviewed
-PR and ask the owner before merging. Docs-only PRs follow their own recipe under
-PR Discipline; this section does not extend to them.
+PR and ask the owner before merging. Docs-only PRs (only `kb/**` and `*.md` files
+change) are merged by their own recipe under PR Discipline, not under this section.
 
 Required CI checks are my review gate for loop-authored PRs; asking me again
 for each individual merge is not required and not desired. Stated explicitly
