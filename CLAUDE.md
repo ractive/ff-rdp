@@ -81,7 +81,9 @@ BBC, Guardian, HN, Wikipedia, MDN; weekly CI job only).
   the owner's desktop Firefox is running.
 
 ## PR Discipline
-- One iteration = one branch = one PR; branch `iter-N/short-description`
+- One iteration = one branch = one PR; branch `iter-N/short-description`. Every other PR is
+  `<type>/short-description` with its commit type: `fix/`, `docs/`, `chore/`, `ci/`, `test/`,
+  `feat/`, `release/vX.Y.Z`
 - Self-review the diff before requesting review — catch fmt, clippy, dead code yourself
 - Plan ticks and `status: done` go in the **same commit** as the code, so the PR triggers one CI run.
 - Landing: `gh pr checks <n> --watch` (the required check is `ci`), then one `code-review` skill
