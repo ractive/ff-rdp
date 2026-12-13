@@ -1,6 +1,9 @@
 # Agents
-Delegate the work to agents whenever possible to avoid automatic context compaction. For any
-bounded code change use the `ff-rdp-implementer` agent (`.claude/agents/`): it carries the
+In the main session, delegate work that is a sizeable, separable piece — a bounded code change, a
+wide search, a review that should not be anchored on your own reading — so the session's context
+stays free for orchestration and automatic compaction comes later. Do a lookup, a docs-only change
+or a few-line edit yourself: a sub-agent re-reads what it needs, so it costs more than the edit.
+For any bounded code change use the `ff-rdp-implementer` agent (`.claude/agents/`): it carries the
 delegation contract and lands per this file, so the prompt only needs the finish line, file
 ownership and the proofs required.
 
@@ -57,7 +60,7 @@ Env gates: `FF_RDP_LIVE_TESTS=1` (launches headless Firefox locally), `FF_RDP_LI
 BBC, Guardian, HN, Wikipedia, MDN; weekly CI job only).
 
 - **The full sweep is not a per-PR gate.** It runs nightly on `main` (`.github/workflows/live.yml`,
-  `cargo run -p xtask -- live-sweep` at default parallelism), on demand, and at release.
+  `cargo run -p xtask -- live-sweep --jobs 2`), on demand, and at release.
 - **Per PR**, run only the live tests for the modules you touched:
   `FF_RDP_LIVE_TESTS=1 cargo test -p ff-rdp-cli --test live <module> -- --include-ignored`.
   Tests whose gate is unset return early and still print `ok` — set every gate the module's

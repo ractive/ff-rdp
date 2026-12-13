@@ -1,8 +1,8 @@
 ---
 paths:
-  - "./**"
+  - "kb/**"
 ---
-Prefer `hyalo` CLI for operations on files in this directory:
+Prefer `hyalo` CLI for operations on the markdown files under `kb/`:
 - **Search/filter**: `hyalo find --property status=planned --tag iteration --format text`
 - **Body search**: `hyalo find "broken links" --format text`
 - **Title regex**: `hyalo find --property 'title~=link' --format text`

@@ -116,7 +116,7 @@ FAIL if insecure cookies on HTTPS.
 ff-rdp snapshot --format text --limit 50           # Page structure overview
 ff-rdp sources --format text --limit 20            # JS sources loaded
 ff-rdp dom stats --format text                     # DOM complexity metrics
-ff-rdp storage --format text                       # localStorage/sessionStorage
+ff-rdp storage local --format text                 # localStorage; `storage session` for sessionStorage
 ff-rdp console --level error --format text         # JS errors
 ff-rdp eval 'document.documentElement.lang'        # Language attribute
 ```
@@ -228,7 +228,7 @@ detection commands and expected results).
 | `dom <selector>` | Query DOM elements. Flags: `--text`, `--attrs`, `--inner-html`, `--outer-html`, `--count` |
 | `dom stats` | DOM statistics: node count, tag breakdown, inline styles |
 | `eval <js>` | Evaluate JavaScript expression |
-| `snapshot` | Structured page snapshot. Flags: `--depth`, `--interactive` |
+| `snapshot` | Structured page snapshot. Flags: `--depth` |
 | `page-text` | Extract visible text |
 
 ### Performance
@@ -249,7 +249,7 @@ detection commands and expected results).
 | Command | Description |
 |---------|-------------|
 | `cookies` | List cookies with flags (secure, httpOnly, sameSite) |
-| `storage` | Read localStorage/sessionStorage |
+| `storage <local\|session>` | Read localStorage or sessionStorage |
 | `console` | Console messages. Flags: `--level`, `--pattern` |
 
 ### Layout

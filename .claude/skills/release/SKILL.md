@@ -30,11 +30,11 @@ and look for `!:`, "remove", "rename", "delete".
 
 ## 2. Version bump (only if `Cargo.toml` is behind)
 
-Bump the workspace `version` in `Cargo.toml`, the `ff-rdp-core` requirement in
-`crates/ff-rdp-cli/Cargo.toml` (`^0.3` does not accept `0.4.0`), `Cargo.lock` via
+Bump the workspace `version` in `Cargo.toml` and the `ff-rdp-core` requirement under
+`[workspace.dependencies]` in the same file (it must accept the new version), `Cargo.lock` via
 `cargo build -p ff-rdp-cli`, and any version string in `README.md`. Confirm
-`./target/debug/ff-rdp --version`. Land it as a normal PR (`gh pr create --fill && gh pr merge
---merge --delete-branch --auto`); the pipeline's version-check compares the tag against
+`./target/debug/ff-rdp --version`. Land it as a normal PR, with the landing steps in `CLAUDE.md`
+(PR Discipline; `gh pr merge --auto` is refused on this repo); the pipeline's version-check compares the tag against
 `ff-rdp-cli`'s version and refuses a mismatch.
 
 ## 3. Release notes (generated, then edited)
