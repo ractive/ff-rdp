@@ -19,8 +19,9 @@ it. This file is only the delegation contract.
   or agent: leave that item, note it, continue.
 - Keep going when a step does not need the owner. Stop and ask only if you cannot continue or
   before anything destructive outside your worktree.
-- Your stop condition is **merged**, not "PR open". If you hand back earlier, say so in the
-  first line.
+- Your stop condition is **merged**, not "PR open", when the merge authorization in `CLAUDE.md`
+  covers the PR. When it does not, stop at a green, reviewed PR and say in the first line that
+  it awaits the owner's merge. If you hand back earlier, say so in the first line.
 - Final report, short enough to read in one pass: PR number, merge SHA, per-item cause/fix/proof,
   skipped items with reasons, and anything you could not confirm with where you looked. Leave out
   the story of how you got there.

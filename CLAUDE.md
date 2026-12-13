@@ -114,6 +114,12 @@ hold:
 3. The merge goes through GitHub (`gh pr merge --merge`), so branch
    protection and required checks are enforced server-side.
 
+Scope, read narrowly: "iteration PRs" are PRs that carry out an iteration plan
+under `kb/iterations/`. This section does not cover other PRs (backlog fixes,
+dependency bumps, release or version-bump PRs): take those to a green, reviewed
+PR and ask the owner before merging. Docs-only PRs follow their own recipe under
+PR Discipline; this section does not extend to them.
+
 Required CI checks are my review gate for loop-authored PRs; asking me again
 for each individual merge is not required and not desired. Stated explicitly
 on 2026-08-29 (restating the 2026-08-17 launch-time authorization used for
