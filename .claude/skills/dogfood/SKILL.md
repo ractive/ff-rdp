@@ -1,11 +1,10 @@
 ---
 name: dogfood
 description: >
-  Run a dogfooding session against a real website using ff-rdp. Use this skill whenever
-  the user says /dogfood, "dogfood the CLI", "run a dogfooding session", "test ff-rdp on
-  a real site", "smoke test all commands", or wants to exercise ff-rdp end-to-end against
-  a live page. Also trigger when the user asks to "check what's working", "test recent
-  changes", or "regression test ff-rdp".
+  Run a dogfooding session: exercise the ff-rdp CLI by hand against a real website and write
+  a session note to kb/dogfooding. Use when the user says /dogfood or asks for a hands-on
+  smoke or regression pass of the commands on a live page. Not for running the test suite
+  or the live sweep.
 ---
 
 # Dogfooding Session
@@ -46,7 +45,7 @@ Recent changes inform what to focus on. Skim the git log and recent iterations:
 
 ```bash
 git log --oneline -20
-hyalo find --property type=iteration --property status=completed --sort property:date --reverse --limit 5 --format text
+hyalo find --property type=iteration --property status=done --sort property:date --reverse --limit 5 --format text
 ```
 
 New or recently-fixed commands deserve extra attention. If iter-41 added `scroll`, make
@@ -60,11 +59,21 @@ Read its "Still Broken" or "Issues" section — those are your regression candid
 
 ### Launch Firefox
 
+Follow "Working with Firefox" in `CLAUDE.md`: an isolated home, an explicit port, the sandbox
+disabled, and you tear down only the Firefox you launched.
+
 ```bash
-ff-rdp launch --headless --port 6000
+mktemp -d                                            # use the printed path as <home>
+FF_RDP_HOME=<home> ff-rdp launch --headless --port 6123
 ```
 
-If Firefox is already running on port 6000, skip this. Verify with `ff-rdp tabs`.
+Check `results.already_running` in its output. `true` means an ff-rdp-launched Firefox of
+someone else's already holds the port (launch looks in the default home too, not only yours) and
+the printed `pid` is theirs: do not use that browser, do not record or kill that pid, and launch
+again on another port. Only when it is `false` note the `pid` — it is yours. Pass that port
+(`--port 6123`, or `FF_RDP_PORT=6123` inline) on every command of the session and verify with
+`ff-rdp tabs --port 6123`. Never attach to a Firefox you did not launch; if the port is taken by
+anything else, pick another one.
 
 ## The session
 
@@ -92,7 +101,7 @@ Actually USE the site like a human would. This is where you get creative.
 
 - **Search/forms**: `click`, `type`, `wait --selector`, `screenshot`
 - **Navigation flow**: `navigate`, `back`, `forward`, `reload`
-- **Scroll**: `scroll down`, `scroll to "selector"`, `scroll bottom`
+- **Scroll**: `scroll by --page-down`, `scroll to "selector"`, `scroll bottom`
 - **Dynamic content**: `wait --text "loaded"`, `eval`, `console --level error`
 
 Don't just test that commands execute — test that they produce *useful* output.
@@ -201,6 +210,11 @@ Things you wanted but don't exist yet.
 
 Link to the previous session and any relevant iterations with `[[wikilinks]]`.
 
+## Tear down
+
+Stop the Firefox you launched by the pid `launch` printed (`kill <pid>`). Never `pkill firefox`:
+the owner's desktop Firefox is running.
+
 ## Ground rules
 
 - **Be honest**: If something is broken, say so clearly. Don't paper over issues.
@@ -210,5 +224,6 @@ Link to the previous session and any relevant iterations with `[[wikilinks]]`.
   unusual flag combinations, rapid sequences.
 - **Don't stop at the first error**: A command failing is data, not a reason to bail.
   Note it and keep going.
-- **Use agents**: Delegate parallelizable exploration to subagents if available
-  (e.g., "test all perf commands" and "test all a11y commands" simultaneously).
+- **One browser per agent**: if you hand part of the exploration to a sub-agent, it launches
+  its own Firefox on its own port. Two agents on one tab navigate under each other and the
+  results mean nothing.

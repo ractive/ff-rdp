@@ -25,5 +25,5 @@ All e2e test fixtures (`tests/fixtures/*.json`) **must** be recorded from a real
    ```sh
    FF_RDP_LIVE_TESTS_RECORD=1 cargo test -p ff-rdp-core --test live_record_fixtures -- --ignored
    ```
-3. Fixtures are automatically normalized (actor IDs `conn\d+` → `conn0`) and written to both `ff-rdp-core/tests/fixtures/` and `ff-rdp-cli/tests/fixtures/`
+3. Fixtures are automatically normalized (actor IDs `conn\d+` → `conn0`) and written to both `crates/ff-rdp-core/tests/fixtures/` and `crates/ff-rdp-cli/tests/fixtures/`
 4. To add a new fixture: add a live test in `crates/ff-rdp-core/tests/live_record_fixtures.rs` using `save_cli_fixture()`/`save_core_fixture()`

@@ -1,6 +1,9 @@
 # Agents
-Delegate the work to agents whenever possible to avoid automatic context compaction. For any
-bounded code change use the `ff-rdp-implementer` agent (`.claude/agents/`): it carries the
+In the main session, delegate work that is a sizeable, separable piece — a bounded code change, a
+wide search, a review that should not be anchored on your own reading — so the session's context
+stays free for orchestration and automatic compaction comes later. Do a lookup, a docs-only change
+or a few-line edit yourself: a sub-agent re-reads what it needs, so it costs more than the edit.
+For any bounded code change beyond a few-line edit use the `ff-rdp-implementer` agent (`.claude/agents/`): it carries the
 delegation contract and lands per this file, so the prompt only needs the finish line, file
 ownership and the proofs required.
 
@@ -20,7 +23,8 @@ references, go-to-definition, checking clippy warnings. Run `cargo check` before
 refresh its indexes, after changing `*.rs` files.
 
 ## Code Quality Gates
-Make the code unit testable. Add tests if feasible. Add e2e tests for all commands/subcommands.
+Make the code unit testable. New or changed logic comes with unit tests; only a change with no
+behaviour to test (a lint fix, help prose) goes without. Add e2e tests for all commands/subcommands.
 It must be compatible with Windows, Linux and macOS.
 
 Run `rustup update stable` first. Then run **once, after the last code change**, in this order,
@@ -57,7 +61,7 @@ Env gates: `FF_RDP_LIVE_TESTS=1` (launches headless Firefox locally), `FF_RDP_LI
 BBC, Guardian, HN, Wikipedia, MDN; weekly CI job only).
 
 - **The full sweep is not a per-PR gate.** It runs nightly on `main` (`.github/workflows/live.yml`,
-  `cargo run -p xtask -- live-sweep` at default parallelism), on demand, and at release.
+  `cargo run -p xtask -- live-sweep --jobs 2`), on demand, and at release.
 - **Per PR**, run only the live tests for the modules you touched:
   `FF_RDP_LIVE_TESTS=1 cargo test -p ff-rdp-cli --test live <module> -- --include-ignored`.
   Tests whose gate is unset return early and still print `ok` — set every gate the module's
@@ -77,7 +81,9 @@ BBC, Guardian, HN, Wikipedia, MDN; weekly CI job only).
   the owner's desktop Firefox is running.
 
 ## PR Discipline
-- One iteration = one branch = one PR; branch `iter-N/short-description`
+- One iteration = one branch = one PR; branch `iter-N/short-description`. Every other PR is
+  `<type>/short-description` with its commit type: `fix/`, `docs/`, `chore/`, `ci/`, `test/`,
+  `feat/`, `release/vX.Y.Z`
 - Self-review the diff before requesting review — catch fmt, clippy, dead code yourself
 - Plan ticks and `status: done` go in the **same commit** as the code, so the PR triggers one CI run.
 - Landing: `gh pr checks <n> --watch` (the required check is `ci`), then one `code-review` skill
@@ -95,7 +101,8 @@ BBC, Guardian, HN, Wikipedia, MDN; weekly CI job only).
 - **Docs-only changes go through a PR too** — `main` rejects direct pushes. CI's `changes` gate
   skips the Rust matrix for `kb/**` and `*.md`, so `ci` is green in ~20 s:
   `gh pr create --fill`, then `gh pr checks <n> --watch && gh pr merge <n> --merge --delete-branch`
-  (auto-merge is disabled on this repo, so `gh pr merge --auto` is refused).
+  (auto-merge is disabled on this repo, so `gh pr merge --auto` is refused). A docs-only PR
+  that touches `CLAUDE.md` or `.claude/**` stops at green and waits for the owner's merge.
 
 ## Autonomous merges — standing authorization from the repo owner
 
@@ -110,6 +117,14 @@ hold:
    has run and its findings were addressed.
 3. The merge goes through GitHub (`gh pr merge --merge`), so branch
    protection and required checks are enforced server-side.
+
+Scope, read narrowly: "iteration PRs" are PRs that carry out an iteration plan
+under `kb/iterations/`. This section does not cover other PRs (backlog fixes,
+dependency bumps, release or version-bump PRs): take those to a green, reviewed
+PR and ask the owner before merging. Docs-only PRs (only `kb/**` and `*.md` files
+change) are merged by their own recipe under PR Discipline, not under this section,
+except a docs-only PR that touches `CLAUDE.md`, `.claude/**` or this section: it is
+not merged without the owner.
 
 Required CI checks are my review gate for loop-authored PRs; asking me again
 for each individual merge is not required and not desired. Stated explicitly

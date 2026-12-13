@@ -41,18 +41,25 @@ ff-rdp network --format text --limit 10 --sort duration --desc  # Slowest reques
 
 Example output (perf vitals):
 ```json
-{"results": {"lcp_ms": 1250, "cls": 0.12, "fcp_ms": 480, "ttfb_ms": 85, "tbt_ms": 30},
- "meta": {"ratings": {"lcp": "needs-improvement", "cls": "poor", "fcp": "good"}}}
+{"results": {"page_url": "https://example.com/", "lcp_ms": 2750, "lcp_rating": "needs-improvement",
+ "cls": null, "cls_rating": "unavailable", "cls_note": "cls not available — …",
+ "tbt_ms": null, "tbt_rating": "unavailable", "tbt_note": "…",
+ "fcp_ms": 480, "fcp_rating": "good", "ttfb_ms": 85, "ttfb_rating": "good", …}, "total": 1}
 ```
 
-Score: PASS if LCP<2500ms, CLS<0.1, FCP<1800ms. WARN if borderline. FAIL otherwise.
+Firefox cannot measure CLS or TBT, so they come back `null` with rating `unavailable`; LCP can
+too on some pages (`lcp_ms: null`, `lcp_rating: "unavailable"`). Report every vital rated
+`unavailable` as not measured, never as passing.
+
+Score: PASS if LCP<2500ms and FCP<1800ms. WARN if borderline, or if LCP was not measured (never
+PASS without an LCP value). FAIL otherwise.
 
 ### 2. Accessibility Audit
 
 ```bash
 ff-rdp a11y contrast --fail-only --format text   # WCAG contrast failures
 ff-rdp a11y --format text --limit 20             # A11y tree overview
-ff-rdp dom stats --format text                   # Semantic HTML tag counts
+ff-rdp dom stats --format text                   # DOM size, inline scripts, render-blocking
 ff-rdp eval 'document.querySelectorAll("img:not([alt])").length'  # Images without alt
 ```
 
@@ -67,8 +74,10 @@ ff-rdp eval 'document.querySelectorAll("label").length'  # Label count vs inputs
 
 Example output (a11y contrast --fail-only):
 ```json
-{"results": [{"selector": "p.low-contrast", "ratio": 2.85, "required": 4.5, "level": "AA"}],
- "total": 1}
+{"results": [{"selector": "p.low-contrast", "text": "…", "foreground": "#999999",
+  "background": "#ffffff", "ratio": 2.85, "font_size": "14px", "is_large_text": false,
+  "aa_normal": false, "aa_large": false, "aaa_normal": false, "aaa_large": false}],
+ "total": 1, "sampled": 412, "capped": false, "source": "js-fallback"}
 ```
 
 Score: PASS if 0 contrast failures + all images have alt + headings sequential. FAIL otherwise.
@@ -103,7 +112,9 @@ ff-rdp network --fields url,responseHeaders --detail --limit 1  # Response heade
 
 Example output (cookies):
 ```json
-{"results": [{"name": "session", "secure": false, "httpOnly": false, "sameSite": "None"}],
+{"results": [{"name": "session", "value": "…", "host": ".example.com", "path": "/",
+  "expires": "Session", "size": 39, "isHttpOnly": false, "isSecure": false, "sameSite": "None",
+  "hostOnly": false}],
  "total": 1}
 ```
 
@@ -116,16 +127,19 @@ FAIL if insecure cookies on HTTPS.
 ff-rdp snapshot --format text --limit 50           # Page structure overview
 ff-rdp sources --format text --limit 20            # JS sources loaded
 ff-rdp dom stats --format text                     # DOM complexity metrics
-ff-rdp storage --format text                       # localStorage/sessionStorage
+ff-rdp storage local --format text                 # localStorage; `storage session` for sessionStorage
 ff-rdp console --level error --format text         # JS errors
 ff-rdp eval 'document.documentElement.lang'        # Language attribute
 ```
 
 Example output (dom stats):
 ```json
-{"results": {"node_count": 1247, "element_count": 623, "inline_styles": 518,
- "tags": {"div": 210, "li": 120, "span": 45, "p": 12, "h1": 2}}}
+{"results": {"node_count": 1247, "document_size": 184320, "inline_script_count": 14,
+ "render_blocking_count": 3, "images_without_lazy": 22}, "total": 1}
 ```
+
+`dom stats` has no tag counts: judge semantic HTML from `snapshot` (landmarks such as `header`,
+`nav`, `main`, `footer`) or `ff-rdp eval 'document.querySelectorAll("header,nav,main,footer,article").length'`.
 
 Score: PASS if lang set + semantic HTML used + <1500 DOM nodes + 0 JS errors. WARN if
 800+ nodes or missing semantics. FAIL if JS errors.
@@ -140,10 +154,16 @@ ff-rdp geometry 'header, nav, main, footer' --format text  # Layout geometry
 Example output (responsive):
 ```json
 {"results": {"breakpoints": [
-  {"width": 375, "elements": [{"selector": "table", "rect": {"width": 2000}, "overflow": true}]},
-  {"width": 1440, "elements": [{"selector": "table", "rect": {"width": 2000}}]}
-]}}
+  {"width": 375, "simulation": "css-width-constraint", "media_queries_applied": false, …,
+   "elements": [{"selector": "table", "index": 0, "tag": "table",
+     "rect": {"x": 0, "width": 2000, "right": 2000, …}, "visible": true, "in_viewport": true, …}]},
+  {"width": 1440, …}
+ ], "original_viewport": {…}}, "total": 2}
 ```
+
+There is no overflow flag: an element overflows when its `rect.right` exceeds the breakpoint's
+`width`. `media_queries_applied: false` means the page's media queries did not switch at that
+width, so the layout shown is not the real mobile layout; say so in the report.
 
 Score: PASS if no overflow at 375px + elements reflow properly. FAIL if horizontal overflow.
 
@@ -169,8 +189,8 @@ After running all commands, synthesize findings into this structure:
 
 ### Key Metrics
 
-- LCP: 1250ms (needs improvement)
-- CLS: 0.12 (poor)
+- LCP: 2750ms (needs improvement)
+- CLS: not measured (Firefox)
 - DOM nodes: 1247 (warning)
 - Images without alt: 3
 - Contrast failures: 2
@@ -226,9 +246,9 @@ detection commands and expected results).
 | Command | Description |
 |---------|-------------|
 | `dom <selector>` | Query DOM elements. Flags: `--text`, `--attrs`, `--inner-html`, `--outer-html`, `--count` |
-| `dom stats` | DOM statistics: node count, tag breakdown, inline styles |
+| `dom stats` | DOM statistics: node count, document size, inline scripts, render-blocking resources, images without lazy loading |
 | `eval <js>` | Evaluate JavaScript expression |
-| `snapshot` | Structured page snapshot. Flags: `--depth`, `--interactive` |
+| `snapshot` | Structured page snapshot. Flags: `--depth` |
 | `page-text` | Extract visible text |
 
 ### Performance
@@ -249,7 +269,7 @@ detection commands and expected results).
 | Command | Description |
 |---------|-------------|
 | `cookies` | List cookies with flags (secure, httpOnly, sameSite) |
-| `storage` | Read localStorage/sessionStorage |
+| `storage <local\|session>` | Read localStorage or sessionStorage |
 | `console` | Console messages. Flags: `--level`, `--pattern` |
 
 ### Layout

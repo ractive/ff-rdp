@@ -9,7 +9,7 @@ One release = one tag `vX.Y.Z` on `main`. Publishing the GitHub release is the t
 shared pipeline `ractive/release-workflows` (pinned in `.github/workflows/release.yml`); fixes
 to the pipeline itself belong in that repo. The procedure below has **one hard stop**: the owner
 confirms the notes and the version before anything is published. Everything before that stop is
-read-only or lands through an ordinary PR.
+read-only or lands through an ordinary PR that the owner merges.
 
 ## 1. Preflight (read-only; stop at the first failure and report it)
 
@@ -30,12 +30,13 @@ and look for `!:`, "remove", "rename", "delete".
 
 ## 2. Version bump (only if `Cargo.toml` is behind)
 
-Bump the workspace `version` in `Cargo.toml`, the `ff-rdp-core` requirement in
-`crates/ff-rdp-cli/Cargo.toml` (`^0.3` does not accept `0.4.0`), `Cargo.lock` via
+Bump the workspace `version` in `Cargo.toml` and the `ff-rdp-core` requirement under
+`[workspace.dependencies]` in the same file (it must accept the new version), `Cargo.lock` via
 `cargo build -p ff-rdp-cli`, and any version string in `README.md`. Confirm
-`./target/debug/ff-rdp --version`. Land it as a normal PR (`gh pr create --fill && gh pr merge
---merge --delete-branch --auto`); the pipeline's version-check compares the tag against
-`ff-rdp-cli`'s version and refuses a mismatch.
+`./target/debug/ff-rdp --version`. Take it to a green, reviewed PR with the landing steps in
+`CLAUDE.md` (PR Discipline), then ask the owner before merging: the merge authorization in
+`CLAUDE.md` does not cover version-bump PRs (`gh pr merge --auto` is refused on this repo). The
+pipeline's version-check compares the tag against `ff-rdp-cli`'s version and refuses a mismatch.
 
 ## 3. Release notes (generated, then edited)
 
