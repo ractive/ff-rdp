@@ -59,11 +59,17 @@ Read its "Still Broken" or "Issues" section — those are your regression candid
 
 ### Launch Firefox
 
+Follow "Working with Firefox" in `CLAUDE.md`: an isolated home, an explicit port, the sandbox
+disabled, and you tear down only the Firefox you launched.
+
 ```bash
-ff-rdp launch --headless --port 6000
+mktemp -d                                            # use the printed path as <home>
+FF_RDP_HOME=<home> ff-rdp launch --headless --port 6123
 ```
 
-If Firefox is already running on port 6000, skip this. Verify with `ff-rdp tabs`.
+Note the `pid` it prints. Pass `--port 6123` (or `FF_RDP_PORT=6123` inline) on every command
+of the session and verify with `ff-rdp tabs --port 6123`. Never attach to a Firefox you did not
+launch; if the port is taken, pick another one.
 
 ## The session
 
@@ -199,6 +205,11 @@ Things you wanted but don't exist yet.
 ```
 
 Link to the previous session and any relevant iterations with `[[wikilinks]]`.
+
+## Tear down
+
+Stop the Firefox you launched by the pid `launch` printed (`kill <pid>`). Never `pkill firefox`:
+the owner's desktop Firefox is running.
 
 ## Ground rules
 
