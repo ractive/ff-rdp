@@ -101,7 +101,8 @@ BBC, Guardian, HN, Wikipedia, MDN; weekly CI job only).
 - **Docs-only changes go through a PR too** — `main` rejects direct pushes. CI's `changes` gate
   skips the Rust matrix for `kb/**` and `*.md`, so `ci` is green in ~20 s:
   `gh pr create --fill`, then `gh pr checks <n> --watch && gh pr merge <n> --merge --delete-branch`
-  (auto-merge is disabled on this repo, so `gh pr merge --auto` is refused).
+  (auto-merge is disabled on this repo, so `gh pr merge --auto` is refused). A docs-only PR
+  that touches `CLAUDE.md` or `.claude/**` stops at green and waits for the owner's merge.
 
 ## Autonomous merges — standing authorization from the repo owner
 
@@ -121,7 +122,9 @@ Scope, read narrowly: "iteration PRs" are PRs that carry out an iteration plan
 under `kb/iterations/`. This section does not cover other PRs (backlog fixes,
 dependency bumps, release or version-bump PRs): take those to a green, reviewed
 PR and ask the owner before merging. Docs-only PRs (only `kb/**` and `*.md` files
-change) are merged by their own recipe under PR Discipline, not under this section.
+change) are merged by their own recipe under PR Discipline, not under this section,
+except a docs-only PR that touches `CLAUDE.md`, `.claude/**` or this section: it is
+not merged without the owner.
 
 Required CI checks are my review gate for loop-authored PRs; asking me again
 for each individual merge is not required and not desired. Stated explicitly
