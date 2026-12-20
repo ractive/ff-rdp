@@ -373,16 +373,13 @@ fn install_hook_codex_is_idempotent() {
     );
     let bytes = fs::read(&path).unwrap();
     // A fixed historical mtime proves the writer wasn't reached on the no-op.
-    let old = filetime::FileTime::from_unix_time(1_600_000_000, 0);
-    filetime::set_file_mtime(&path, old).unwrap();
+    let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_600_000_000);
+    fs::set_times(&path, fs::FileTimes::new().set_modified(old)).unwrap();
     let second = run(home.path(), &["--codex"]);
     assert!(second.status.success(), "{}", support::output_note(&second));
     assert_eq!(results(&second)["action"], "no-op");
     assert_eq!(fs::read(&path).unwrap(), bytes);
-    assert_eq!(
-        filetime::FileTime::from_last_modification_time(&fs::metadata(&path).unwrap()),
-        old
-    );
+    assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), old);
     let schema: serde_json::Value =
         serde_json::from_str(include_str!("../fixtures/codex-hooks-schema.json")).unwrap();
     let installed: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
