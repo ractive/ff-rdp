@@ -1949,7 +1949,7 @@ mod tests {
         let mtime = std::time::SystemTime::now()
             .checked_sub(age)
             .expect("age fits before now");
-        filetime::set_file_mtime(&dir, filetime::FileTime::from_system_time(mtime))
+        std::fs::set_times(&dir, std::fs::FileTimes::new().set_modified(mtime))
             .expect("set_file_mtime");
         dir
     }
@@ -2009,7 +2009,7 @@ mod tests {
         let stale = std::time::SystemTime::now()
             .checked_sub(Duration::from_hours(192))
             .expect("age fits before now");
-        filetime::set_file_mtime(&dir, filetime::FileTime::from_system_time(stale))
+        std::fs::set_times(&dir, std::fs::FileTimes::new().set_modified(stale))
             .expect("re-backdate dir mtime");
 
         let summary = prune_orphan_profiles(root.path(), Duration::from_hours(168), 50);
@@ -2289,9 +2289,9 @@ mod tests {
         let stale = std::time::SystemTime::now()
             .checked_sub(Duration::from_hours(192))
             .expect("age fits before now");
-        let ft = filetime::FileTime::from_system_time(stale);
-        filetime::set_file_mtime(dir.join(OWNER_PID_MARKER), ft).expect("backdate marker");
-        filetime::set_file_mtime(&dir, ft).expect("re-backdate dir");
+        let ft = std::fs::FileTimes::new().set_modified(stale);
+        std::fs::set_times(dir.join(OWNER_PID_MARKER), ft).expect("backdate marker");
+        std::fs::set_times(&dir, ft).expect("re-backdate dir");
 
         let summary = prune_orphan_profiles(root.path(), Duration::from_hours(168), 50);
 
@@ -2332,9 +2332,9 @@ mod tests {
         let stale = std::time::SystemTime::now()
             .checked_sub(old)
             .expect("age fits before now");
-        let ft = filetime::FileTime::from_system_time(stale);
-        filetime::set_file_mtime(dead.join(OWNER_PID_MARKER), ft).expect("backdate dead marker");
-        filetime::set_file_mtime(&dead, ft).expect("re-backdate dead dir");
+        let ft = std::fs::FileTimes::new().set_modified(stale);
+        std::fs::set_times(dead.join(OWNER_PID_MARKER), ft).expect("backdate dead marker");
+        std::fs::set_times(&dead, ft).expect("re-backdate dead dir");
 
         let summary = prune_orphan_profiles(root.path(), Duration::from_hours(168), 50);
 
@@ -2890,12 +2890,12 @@ mod tests {
         let stale_mtime = SystemTime::now()
             .checked_sub(Duration::from_hours(192))
             .expect("age fits before now");
-        filetime::set_file_mtime(
+        std::fs::set_times(
             stale.join(OWNER_PID_MARKER),
-            filetime::FileTime::from_system_time(stale_mtime),
+            std::fs::FileTimes::new().set_modified(stale_mtime),
         )
         .expect("backdate the marker too");
-        filetime::set_file_mtime(&stale, filetime::FileTime::from_system_time(stale_mtime))
+        std::fs::set_times(&stale, std::fs::FileTimes::new().set_modified(stale_mtime))
             .expect("re-backdate the dir");
         assert_eq!(owner_liveness(&stale), OwnerLiveness::Unreadable);
 
@@ -3043,13 +3043,13 @@ mod tests {
         let when = std::time::SystemTime::now()
             .checked_sub(age)
             .expect("age fits before now");
-        let ft = filetime::FileTime::from_system_time(when);
+        let ft = std::fs::FileTimes::new().set_modified(when);
         if let Ok(entries) = std::fs::read_dir(dir) {
             for entry in entries.flatten() {
-                let _ = filetime::set_file_mtime(entry.path(), ft);
+                let _ = std::fs::set_times(entry.path(), ft);
             }
         }
-        filetime::set_file_mtime(dir, ft).expect("set_file_mtime on the dir");
+        std::fs::set_times(dir, ft).expect("set_file_mtime on the dir");
     }
 
     /// AC 2 (mechanism half): an armed guard removes the managed directory it

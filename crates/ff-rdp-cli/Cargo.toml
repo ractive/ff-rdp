@@ -78,7 +78,6 @@ ff-rdp-core = { workspace = true }
 serde_json = { workspace = true }
 tempfile = { workspace = true }
 dirs = { workspace = true }
-filetime = { workspace = true }
 jsonschema = "0.61"
 sha2 = { workspace = true }
 # iter-144 Theme D: live_144_full_page_no_duplicate_header decodes captured

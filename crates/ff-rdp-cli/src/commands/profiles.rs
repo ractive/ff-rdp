@@ -543,9 +543,9 @@ mod tests {
         let mtime = SystemTime::now()
             .checked_sub(age)
             .expect("age fits before now");
-        let ft = filetime::FileTime::from_system_time(mtime);
-        filetime::set_file_mtime(&payload, ft).expect("set_file_mtime payload");
-        filetime::set_file_mtime(&dir, ft).expect("set_file_mtime dir");
+        let ft = std::fs::FileTimes::new().set_modified(mtime);
+        std::fs::set_times(&payload, ft).expect("set_file_mtime payload");
+        std::fs::set_times(&dir, ft).expect("set_file_mtime dir");
         dir
     }
 
@@ -742,7 +742,7 @@ mod tests {
         let stale = SystemTime::now()
             .checked_sub(Duration::from_hours(192))
             .expect("age fits before now");
-        filetime::set_file_mtime(&dir, filetime::FileTime::from_system_time(stale))
+        std::fs::set_times(&dir, std::fs::FileTimes::new().set_modified(stale))
             .expect("re-backdate dir mtime");
 
         let outcome = prune_profiles(root.path(), Some(Duration::from_hours(168)), false);
@@ -845,12 +845,12 @@ mod tests {
         std::fs::write(racing.join(crate::util::profile_dir::OWNER_PID_MARKER), b"")
             .expect("write truncated owner marker");
         let stale = SystemTime::now().checked_sub(old).expect("age fits");
-        filetime::set_file_mtime(
+        std::fs::set_times(
             racing.join(crate::util::profile_dir::OWNER_PID_MARKER),
-            filetime::FileTime::from_system_time(stale),
+            std::fs::FileTimes::new().set_modified(stale),
         )
         .expect("backdate marker");
-        filetime::set_file_mtime(&racing, filetime::FileTime::from_system_time(stale))
+        std::fs::set_times(&racing, std::fs::FileTimes::new().set_modified(stale))
             .expect("re-backdate dir");
         let plain = seed_profile(root.path(), &"2".repeat(16), 0, old);
 
@@ -980,12 +980,12 @@ mod tests {
         .expect("write live owner marker");
         // Re-backdate the marker so mtimes alone would flag the dir as stale.
         let stale = SystemTime::now().checked_sub(old).expect("age fits");
-        filetime::set_file_mtime(
+        std::fs::set_times(
             live.join(crate::util::profile_dir::OWNER_PID_MARKER),
-            filetime::FileTime::from_system_time(stale),
+            std::fs::FileTimes::new().set_modified(stale),
         )
         .expect("backdate marker");
-        filetime::set_file_mtime(&live, filetime::FileTime::from_system_time(stale))
+        std::fs::set_times(&live, std::fs::FileTimes::new().set_modified(stale))
             .expect("re-backdate dir");
         let plain = seed_profile(root.path(), &"b".repeat(16), 0, old);
 
@@ -1009,9 +1009,9 @@ mod tests {
         let root = tempfile::tempdir().expect("tempdir");
         let unmanaged = root.path().join("some-other-dir");
         std::fs::create_dir_all(&unmanaged).expect("create dir");
-        filetime::set_file_mtime(
+        std::fs::set_times(
             &unmanaged,
-            filetime::FileTime::from_system_time(
+            std::fs::FileTimes::new().set_modified(
                 SystemTime::now()
                     .checked_sub(Duration::from_hours(720))
                     .unwrap(),

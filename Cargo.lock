@@ -494,7 +494,6 @@ dependencies = [
  "clap_complete",
  "dirs",
  "ff-rdp-core",
- "filetime",
  "fs2",
  "include_dir",
  "jaq-core",
@@ -532,16 +531,6 @@ dependencies = [
  "serde_json",
  "thiserror",
  "tracing",
-]
-
-[[package]]
-name = "filetime"
-version = "0.2.30"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e1255e7a9f1902190d4c10a75f2f7f495d3d3ce13e9ba26e6c48683a0f4dbed7"
-dependencies = [
- "cfg-if",
- "libc",
 ]
 
 [[package]]
