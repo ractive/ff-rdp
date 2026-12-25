@@ -55,7 +55,7 @@ dashmap = "6"
 url = "2"
 ureq = "3"
 include_dir = "0.7"
-walkdir = "2"
+walkdir = "3"
 
 [workspace.dependencies.libc]
 version = "0.2"
