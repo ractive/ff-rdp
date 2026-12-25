@@ -78,7 +78,7 @@ ff-rdp-core = { workspace = true }
 serde_json = { workspace = true }
 tempfile = { workspace = true }
 dirs = { workspace = true }
-jsonschema = "0.61"
+jsonschema = "0.67"
 sha2 = { workspace = true }
 # iter-144 Theme D: live_144_full_page_no_duplicate_header decodes captured
 # PNG pixel rows to detect a repeated header band — test-only, never shipped.
